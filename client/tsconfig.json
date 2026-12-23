@@ -25,43 +25,49 @@
     ],
     "paths": {
       "@components/*": [
-        "components/*"
+        "src/components/*"
       ],
       "@components": [
-        "components"
+        "src/components"
+      ],
+      "@features/*": [
+        "src/components/features/*"
+      ],
+      "@ui": [
+        "src/components/ui"
       ],
       "@store/*": [
-        "store/*"
+        "src/store/*"
       ],
       "@store": [
-        "store/index"
+        "src/store/index"
       ],
       "@appTypes/*": [
-        "types/*"
+        "src/types/*"
       ],
       "@appTypes": [
-        "types/index"
+        "src/types/index"
+      ],
+      "@lib/*": [
+        "src/lib/*"
+      ],
+      "@hooks/*": [
+        "src/hooks/*"
       ],
       "@utils/*": [
-        "utils/*"
+        "src/utils/*"
       ],
       "@utils": [
-        "utils/api"
+        "src/utils"
       ],
       "@styles/*": [
-        "styles/*"
-      ],
-      "@styles": [
-        "styles"
+        "src/styles/*"
       ],
       "@app/*": [
-        "app/*"
-      ],
-      "@app": [
-        "app"
+        "src/app/*"
       ],
       "@/*": [
-        "./*"
+        "./src/*"
       ]
     }
   },

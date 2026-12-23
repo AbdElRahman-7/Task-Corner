@@ -1,0 +1,28 @@
+{
+  "name": "TaskCorner Dev (server)",
+  // Runs the dev stack defined in docker-compose.dev.yml.
+  // VS Code executes its TypeScript/ESLint services INSIDE the container,
+  // so all imports resolve against the Docker-installed node_modules.
+  "dockerComposeFile": ["../docker-compose.dev.yml"],
+  "service": "server",
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "NestJS API (dev)"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint"
+      ],
+      "settings": {
+        // Use the TypeScript compiler installed INSIDE the container.
+        "typescript.tsdk": "/app/node_modules/typescript/lib",
+        "typescript.enablePromptUseWorkspaceTsdk": true
+      }
+    }
+  }
+}

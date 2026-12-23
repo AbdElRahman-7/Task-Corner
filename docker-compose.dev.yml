@@ -1,0 +1,77 @@
+# =====================================================================
+# DEVELOPMENT ONLY — self-contained Docker dev environment.
+#   Usage:  docker compose -f docker-compose.dev.yml up -d
+#
+# Kept fully separate from the production docker-compose.yml:
+#   - distinct container names (*-dev)
+#   - distinct network (app-network-dev) and volumes (*_dev)
+#   - top-level project name "taskcorner-dev"
+# so the two stacks can never adopt or interfere with each other.
+# =====================================================================
+
+name: taskcorner-dev
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: taskcorner-mongodb-dev
+    restart: unless-stopped
+    # NOTE: MongoDB config is duplicated from docker-compose.yml on purpose:
+    # reusing it via a compose override would attach dev to the PRODUCTION
+    # database/network (fixed container_name in prod), breaking isolation.
+    volumes:
+      - mongo_data_dev:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - app-network-dev
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.dev
+    container_name: taskcorner-server-dev
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    environment:
+      PORT: "5000"
+      NODE_ENV: development
+      MONGO_URI: mongodb://mongodb:27017/taskcorner
+      CLIENT_URL: http://localhost:3000
+      # Poll interval (seconds) used by run-dev.sh to detect host-side edits.
+      DEV_POLL_INTERVAL: "1"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      # Live source code (host -> container).
+      - ./server:/app
+      # Keep dependencies INSIDE Docker so the host mount can never
+      # overwrite /app/node_modules (volume is seeded by the image).
+      - server_node_modules:/app/node_modules
+      # Build output stays inside Docker too (keeps OneDrive clean,
+      # avoids tsc incremental-cache churn over a Windows bind mount).
+      - server_dist:/app/dist
+      # Polling-based hot-reload runner: native file events do not cross
+      # Docker Desktop's Windows bind mounts, so `nest start --watch` cannot
+      # see edits made from Windows. run-dev.sh polls mtimes instead.
+      - ./.devcontainer/docker/run-dev.sh:/usr/local/bin/run-dev.sh:ro
+    command: ["run-dev.sh"]
+    ports:
+      - "127.0.0.1:5000:5000"
+    networks:
+      - app-network-dev
+
+volumes:
+  mongo_data_dev:
+  server_node_modules:
+  server_dist:
+
+networks:
+  app-network-dev:
+    driver: bridge
