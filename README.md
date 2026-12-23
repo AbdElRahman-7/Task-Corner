@@ -1,5 +1,7 @@
 # TaskCorner
 
+[![CI](https://github.com/AbdElRahman-7/Task-Corner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AbdElRahman-7/Task-Corner/actions/workflows/ci.yml)
+
 TaskCorner is a full-stack Kanban workspace for organizing boards, lists, and tasks. The repository contains a Next.js and TypeScript client, a NestJS API, and a MongoDB database.
 
 ## Features
@@ -88,9 +90,18 @@ The root scripts forward each command to workspaces that define it. For service-
 ## Repository layout
 
 ```text
-client/   Next.js application
-server/   NestJS API and MongoDB models
+client/             Next.js web application
+server/             NestJS API and MongoDB models
+docker-compose.yml  Local full-stack Docker setup
 ```
+
+## Architecture
+
+The client uses the Next.js App Router for pages, Redux Toolkit for shared board state, and a small API client for authenticated requests. UI components are grouped by product area, including boards, lists, tasks, invitations, and user administration.
+
+The API is divided into NestJS modules for authentication, boards, lists, tasks, invitations, users, and administration. Controllers handle HTTP input, DTOs validate request bodies, services contain the application logic, and Mongoose schemas define persisted data.
+
+MongoDB runs alongside the API and client in Docker Compose. The API reads its connection string, JWT secret, and allowed client origins from environment variables.
 
 ## Security
 
