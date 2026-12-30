@@ -6,6 +6,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { UsersModule } from '../users/users.module';
 import { Board, BoardSchema } from '../boards/schemas/board.schema';
 import { Invite, InviteSchema } from '../boards/schemas/invite.schema';
+import { List, ListSchema } from '../boards/schemas/list.schema';
 import { Task, TaskSchema } from '../boards/schemas/task.schema';
 import { Workspace, WorkspaceSchema } from './schemas/workspace.schema';
 import { InvitesController } from './invites.controller';
@@ -25,6 +26,7 @@ import { InvitesService } from './invites.service';
     MongooseModule.forFeature([
       { name: Board.name, schema: BoardSchema },
       { name: Invite.name, schema: InviteSchema },
+      { name: List.name, schema: ListSchema },
       { name: Task.name, schema: TaskSchema },
       { name: Workspace.name, schema: WorkspaceSchema },
     ]),

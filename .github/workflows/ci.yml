@@ -19,6 +19,11 @@ jobs:
     name: Lint, test, and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
 
     steps:
       - name: Check out repository
@@ -39,6 +44,11 @@ jobs:
 
       - name: Test server
         run: npm test
+
+      - name: Test API with MongoDB
+        run: npm run test:api -w server
+        env:
+          TEST_MONGO_URI: mongodb://127.0.0.1:27017
 
       - name: Build workspaces
         run: npm run build

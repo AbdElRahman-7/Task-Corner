@@ -4,7 +4,7 @@ export const API_BASE_URL =
   env.NEXT_PUBLIC_API_URL ||
   (typeof window !== "undefined" && window.location.hostname === "localhost"
     ? "http://localhost:5000/api"
-    : "https://task-corner.onrender.com/api");
+    : "https://task-corner-api.vercel.app/api");
 
 function getAuthTokenFromStorage(): string | null {
   if (typeof window === "undefined") return null;

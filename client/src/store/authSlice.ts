@@ -22,6 +22,14 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    /** Restores a saved session. Loading and error states belong to the previous visit. */
+    hydrateAuth: (state, action: PayloadAction<Partial<AuthState>>) => {
+      const { user, token } = action.payload;
+      if (user && token) {
+        state.user = user;
+        state.token = token;
+      }
+    },
     loginStart: (state) => {
       state.loading = true;
       state.error = null;
@@ -47,5 +55,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { loginStart, loginSuccess, loginFailure, logout, clearError } = authSlice.actions;
+export const { hydrateAuth, loginStart, loginSuccess, loginFailure, logout, clearError } = authSlice.actions;
 export default authSlice.reducer;

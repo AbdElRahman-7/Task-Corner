@@ -5,7 +5,10 @@ import { AppModule } from './app.module';
 import * as dotenv from 'dotenv';
 import * as dns from 'dns';
 
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+// Some Windows setups cannot resolve MongoDB Atlas SRV records with the default DNS servers.
+if (process.platform === 'win32') {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
 
 dotenv.config();
 
