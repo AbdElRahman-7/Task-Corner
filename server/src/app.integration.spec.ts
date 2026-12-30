@@ -48,22 +48,30 @@ describeWithDatabase('API with MongoDB', () => {
     process.env.EMAIL_PORT = '1';
     process.env.EMAIL_USER = 'test';
     process.env.EMAIL_PASS = 'test';
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const log = (m: string) => process.stderr.write(`DBG ${Date.now() % 100000} ${m}\n`);
+    log('start');
 
     // Loaded here because the module reads its configuration when it is first imported.
     const { AppModule } = jest.requireActual<typeof import('./app.module.js')>('./app.module');
 
-    app = await NestFactory.create(AppModule, { logger: false });
+    log('beforeapp = await NestFactory');
+    app = await NestFactory.create(AppModule, { abortOnError: false });
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     app.setGlobalPrefix('api');
+    log('beforeconnection = app.get');
     connection = app.get(getConnectionToken());
     await connection.dropDatabase();
+    log('beforeawait app.listen(0);');
     await app.listen(0);
     baseUrl = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}/api`;
 
+    log("beforeowner = await register('owner'");
     owner = await register('owner');
+    log('beforeoutsider = await register');
     outsider = await register('outsider');
+    log('beforeconst created =');
     const created = await request('POST', '/boards', { title: 'Roadmap' }, owner.token);
+    log('done');
     boardId = created.body.board._id;
   }, 60000);
 
