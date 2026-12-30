@@ -1,0 +1,2 @@
+# Keep shell scripts executable-safe (busybox/ash cannot parse CRLF).
+*.sh text eol=lf

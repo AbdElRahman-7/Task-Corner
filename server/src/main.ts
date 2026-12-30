@@ -11,8 +11,12 @@ dotenv.config();
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const configService = app.get(ConfigService);
+  const clientUrl = configService.get<string>('CLIENT_URL') || 'http://localhost:3000';
+
   app.enableCors({
-    origin: process.env.CLIENT_URL?.split(',') || ['http://localhost:3000'],
+    origin: clientUrl.split(',').map((url) => url.trim()),
     credentials: true,
   });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
@@ -22,7 +26,6 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
-  const configService = app.get(ConfigService);
   const port = configService.get<number>('PORT') || 5000;
 
   await app.listen(port);

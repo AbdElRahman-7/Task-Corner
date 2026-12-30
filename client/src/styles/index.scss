@@ -1,0 +1,18 @@
+// =========================================
+// Main Sass Entry Point
+// =========================================
+
+// 1. Core partials — order matters: variables first
+@forward 'variables';
+@forward 'mixins';
+@forward 'animations';
+
+// 2. Component partials
+@forward 'header';
+@forward 'home';
+@forward 'board';
+@forward 'cards';
+@forward 'modals';
+@forward 'filters';
+@forward 'auth';
+@forward 'users';

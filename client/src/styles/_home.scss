@@ -1,0 +1,482 @@
+@use "variables" as *;
+@use "mixins" as *;
+@use "animations" as *;
+
+.homeContainer {
+  padding: 6rem 4rem;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 80% 20%, rgba($brand-secondary, 0.12), transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba($brand-primary, 0.08), transparent 50%),
+    $light-bg;
+  background-size: 200% 200%;
+  animation: bg-motion 20s linear infinite;
+
+  @include dark {
+    background:
+      radial-gradient(circle at 80% 20%, rgba($brand-secondary, 0.25), transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba($brand-primary, 0.2), transparent 50%),
+      $dark-bg;
+  }
+
+  @include laptop { padding: 4rem 3rem; }
+  @include tablet { padding: 3rem 2rem; }
+  @include mobile { padding: 1.5rem 1rem; }
+}
+
+.homeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 6rem;
+  animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  @include tablet {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 4rem;
+  }
+
+  @include mobile {
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    @include mobile { gap: 0.5rem; }
+  }
+
+  &__badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: $brand-primary;
+    background: rgba($brand-primary, 0.08);
+    padding: 0.4rem 0.8rem;
+    border-radius: $radius-full;
+    width: min-content;
+    white-space: nowrap;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    transition: all $transition-bounce;
+
+    &:hover {
+      background-color: $brand-primary;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: $shadow-md;
+      scale: 1.1;
+    }
+
+    @include dark {
+      background: rgba($brand-primary, 0.15);
+    }
+  }
+
+  &__title {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 1000;
+    letter-spacing: -0.07em;
+    line-height: 1.1;
+    background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 10px 40px rgba($brand-primary, 0.05);
+
+    @include dark {
+      background: linear-gradient(135deg, #ffffff 0%, $brand-primary 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 10px 50px rgba($brand-primary, 0.3);
+    }
+  }
+
+  &__subtitle {
+    font-size: 1.15rem;
+    max-width: 560px;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+    color: $light-text-secondary;
+
+    @include dark { color: $dark-text-secondary; }
+
+    @include tablet {
+      font-size: 1.05rem;
+      margin-top: 0.75rem;
+    }
+
+    @include mobile {
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+    }
+  }
+
+  &__inviteBtn {
+    padding: 0.65rem 1.25rem;
+    border-radius: $radius-lg;
+    background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
+    color: white;
+    border: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba($brand-primary, 0.3);
+    transition: all $transition-bounce;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba($brand-primary, 0.4);
+    }
+
+    @include mobile {
+      width: 100%;
+      justify-content: center;
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  &__form {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    backdrop-filter: $glass-blur;
+    padding: 0.75rem 1.25rem;
+    border-radius: $radius-full;
+    border: 1px solid $glass-border;
+    box-shadow: $shadow-sm;
+    transition: all $transition-bounce;
+
+    @include dark {
+      background: $glass-bg-dark;
+      border-color: $glass-border-dark;
+    }
+
+    &:focus-within {
+      box-shadow: $glow-primary, $shadow-md;
+      transform: translateY(-2px);
+      border-color: rgba($brand-primary, 0.4);
+    }
+
+    @include mobile {
+      width: 100%;
+      flex-direction: column;
+      border-radius: $radius-xl;
+      padding: 1.25rem;
+    }
+  }
+
+  &__input {
+    background: transparent;
+    border: none;
+    color: $light-text-primary;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.5rem;
+    outline: none;
+    width: 240px;
+    letter-spacing: -0.01em;
+
+    &::placeholder {
+      color: $light-text-muted;
+      font-weight: 500;
+    }
+
+    @include dark {
+      color: $dark-text-primary;
+      &::placeholder { color: $dark-text-muted; }
+    }
+
+    @include mobile {
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  &__submit {
+    @include btn-primary;
+    padding: 0.6rem 1.4rem !important;
+    font-size: 0.9rem;
+    border-radius: $radius-full;
+    white-space: nowrap;
+
+    @include mobile { width: 100%; }
+  }
+}
+
+.homeTabs {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 3.5rem;
+  border-bottom: 1px solid $light-border;
+  padding: 0 0.5rem;
+  animation: fadeIn 0.8s ease-out both;
+
+  @include dark { border-color: rgba(255, 255, 255, 0.05); }
+
+  @include mobile {
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+}
+
+.homeTab {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0 0 1rem 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: $light-text-muted;
+  cursor: pointer;
+  transition: all $transition-base;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  @include dark { color: $dark-text-muted; }
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: transparent;
+    transition: all $transition-bounce;
+  }
+
+  &:hover { color: $light-text-primary; @include dark { color: white; } }
+
+  &--active {
+    color: $brand-primary;
+    @include dark { color: $brand-primary; }
+
+    &::after {
+      background: $brand-primary;
+      box-shadow: 0 0 10px rgba($brand-primary, 0.4);
+    }
+  }
+
+  &--archived.homeTab--active {
+    color: #f59e0b;
+    &::after { background: #f59e0b; box-shadow: 0 0 10px rgba(#f59e0b, 0.4); }
+  }
+}
+
+
+.boardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 3.5rem;
+
+  @include laptop {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2rem;
+  }
+
+  @include tablet {
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  @include mobile {
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+}
+
+.boardCard {
+  @include three-d-lift;
+  position: relative;
+  width: 100%;
+  height: 220px;
+  padding: 2rem;
+  border-radius: $radius-xl;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.02);
+    @include dark { background: rgba(0, 0, 0, 0.15); }
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, $brand-primary, $brand-secondary);
+    opacity: 0;
+    transition: opacity $transition-base;
+    z-index: 2;
+  }
+
+  &:hover {
+    &::before { opacity: 1; }
+    .boardCard__title { transform: translateX(8px); }
+    .boardCard__arrow { transform: translateX(8px); opacity: 1; }
+  }
+
+  &__title {
+    font-size: 1.5rem;
+    font-weight: 950;
+    letter-spacing: -0.04em;
+    color: $light-text-primary;
+    transition: all $transition-bounce;
+    margin: 0;
+    @include dark { color: $dark-text-primary; }
+  }
+
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+  }
+
+  &__count {
+    font-size: 0.75rem;
+    font-weight: 1000;
+    color: $light-text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    @include dark { color: $dark-text-muted; }
+  }
+
+  &__arrow {
+    font-size: 1.5rem;
+    color: $brand-primary;
+    opacity: 0.5;
+    transition: all $transition-base;
+  }
+
+  @include mobile {
+    height: auto;
+    min-height: 180px;
+    padding: 1.5rem;
+  }
+}
+
+.addBoardBtn {
+  @include three-d-lift;
+  height: 220px;
+  width: 100%;
+  border-radius: $radius-xl;
+  border: 2px dashed $light-border-hover;
+  background: $light-bg;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  color: $light-text-muted;
+  cursor: pointer;
+  transition: all $transition-bounce;
+
+  @include dark {
+    background: $dark-surface-2;
+    border-color: rgba($brand-primary, 0.2);
+  }
+
+  &:hover {
+    border-style: solid;
+    border-color: $brand-primary;
+    color: $brand-primary;
+    background: $light-surface;
+    @include dark { background: $dark-surface-3; }
+  }
+
+  &__icon {
+    font-size: 3.5rem;
+    font-weight: 200;
+    transition: transform $transition-bounce;
+  }
+
+  &:hover &__icon { transform: rotate(90deg) scale(1.15); }
+
+  &__text {
+    font-size: 1.1rem;
+    font-weight: 950;
+    letter-spacing: -0.02em;
+    z-index: 1;
+  }
+
+  @include mobile {
+    height: auto;
+    min-height: 160px;
+    gap: 1rem;
+
+    &__icon { font-size: 2.75rem; }
+    &__text { font-size: 1rem; }
+  }
+}
+
+.btnPrimary {
+  @include btn-primary;
+  padding: 1rem 2.5rem !important;
+  background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
+  border-radius: $radius-full;
+  font-size: 1.1rem;
+  font-weight: 950;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  border: none;
+  color: white;
+  box-shadow: $glow-primary, $shadow-md;
+  transition: all $transition-bounce;
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity $transition-base;
+  }
+
+  &:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow:
+      0 20px 40px rgba($brand-primary, 0.25),
+      0 0 30px rgba($brand-primary, 0.2);
+
+    &::after { opacity: 1; }
+  }
+
+  &:active { transform: translateY(-2px) scale(0.98); }
+
+  @include mobile {
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.9rem 1.5rem !important;
+  }
+}

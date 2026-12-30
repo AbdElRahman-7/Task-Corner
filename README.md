@@ -1,0 +1,104 @@
+# TaskCorner
+
+[![CI](https://github.com/AbdElRahman-7/Task-Corner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AbdElRahman-7/Task-Corner/actions/workflows/ci.yml)
+
+TaskCorner is a full-stack Kanban workspace for organizing boards, lists, and tasks. It includes a Next.js and TypeScript client, a NestJS API, and MongoDB.
+
+**Live demo:** [task-corner-next.vercel.app](https://task-corner-next.vercel.app)
+
+## Features
+
+- Account registration and sign-in
+- Board, list, and task management
+- Board invitations and member roles
+- User administration
+- Drag-and-drop task organization
+
+## Technology stack
+
+| Area | Tools |
+| --- | --- |
+| Web client | Next.js App Router, React, TypeScript, Tailwind CSS, Sass, Redux Toolkit |
+| API | NestJS, TypeScript, Mongoose, MongoDB |
+| Validation | class-validator on the API; Yup and Zod in the client |
+| Local deployment | Docker Compose |
+
+## Run with Docker Compose
+
+1. Create the API environment file:
+
+   ```powershell
+   Copy-Item server/.env.example server/.env
+   ```
+
+2. Set a private, long `JWT_SECRET` in `server/.env`. Keep credentials out of Git.
+3. From the repository root, start the application:
+
+   ```sh
+   docker compose up --build
+   ```
+
+4. Open the client at [http://localhost:3000](http://localhost:3000). The API listens on port `5000`.
+5. Stop the stack with `docker compose down`. Add `-v` only if you intend to remove the MongoDB data volume.
+
+## Run without Docker
+
+Requirements: Node.js 20 or newer, npm, and MongoDB. Use two terminals from the repository root.
+
+1. In the first terminal, create `server/.env` from `server/.env.example`, configure `JWT_SECRET` and `MONGO_URI`, then run:
+
+   ```sh
+   cd server
+   npm ci
+   npm run start:dev
+   ```
+
+2. In the second terminal, run:
+
+   ```sh
+   cd client
+   npm ci
+   npm run dev
+   ```
+
+The client defaults to `http://localhost:5000/api`. To use a different API address, set `NEXT_PUBLIC_API_URL` in `client/.env.local` and restart or rebuild the client.
+
+## Environment variables
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `PORT` | API | API port; defaults to `5000` |
+| `MONGO_URI` | API | MongoDB connection string |
+| `JWT_SECRET` | API | Secret used to sign authentication tokens |
+| `CLIENT_URL` | API | Allowed client origin or comma-separated origins |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | API | Optional SMTP settings |
+| `NEXT_PUBLIC_API_URL` | Client | API base URL, including `/api` |
+
+## Useful commands
+
+Run each command from its service directory:
+
+| Service | Command | Purpose |
+| --- | --- | --- |
+| Client | `npm run lint` | Check client code with ESLint |
+| Client | `npm run build` | Create a production client build |
+| Server | `npm run build` | Compile the NestJS API |
+
+## Repository structure
+
+```text
+client/             Next.js web application
+server/             NestJS API and MongoDB models
+.github/workflows/  GitHub Actions CI
+docker-compose.yml  Local full-stack Docker setup
+```
+
+## Architecture
+
+The client uses the Next.js App Router, Redux Toolkit for shared board state, and a small API client for authenticated requests. UI components are grouped by product area, including boards, lists, tasks, invitations, and user administration.
+
+The API is divided into NestJS modules for authentication, boards, lists, tasks, invitations, users, and administration. Controllers handle HTTP input, DTOs validate request bodies, services contain application logic, and Mongoose schemas define persisted data.
+
+## Security
+
+Do not commit `.env`, `.env.local`, production credentials, or real JWT secrets. Use the example environment files as templates and configure deployment secrets in your hosting platform.
