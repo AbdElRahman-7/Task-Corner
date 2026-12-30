@@ -22,18 +22,15 @@ export class InvitesController {
   @Post()
   @UseGuards(JwtAuthGuard)
   async createInvite(
-    @Req() req: any,
     @Res({ passthrough: true }) res: Response,
     @Body() body: CreateInviteDto,
   ) {
-    const origin = req.get('origin');
     const result = await this.invitesService.createInvite(
       body.email,
       body.boardId,
       body.workspaceId,
       body.taskId,
       body.role,
-      origin,
     );
 
     res.status(result.alreadyExists ? 200 : 201);

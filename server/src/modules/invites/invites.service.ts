@@ -9,6 +9,7 @@ import { Task, TaskDocument } from '../boards/schemas/task.schema';
 import { Workspace, WorkspaceDocument } from './schemas/workspace.schema';
 
 import sendEmail from '../../common/utils/email.util';
+import { createInviteLink } from '../../common/utils/invite-link.util';
 
 @Injectable()
 export class InvitesService {
@@ -26,7 +27,6 @@ export class InvitesService {
     workspaceId: string | undefined,
     taskId: string | undefined,
     role: 'viewer' | 'editor' | undefined,
-    origin: string | undefined,
   ) {
     const bId = boardId && boardId !== 'undefined' && boardId !== 'null' ? boardId : null;
     const wId = workspaceId && workspaceId !== 'undefined' && workspaceId !== 'null' ? workspaceId : null;
@@ -53,11 +53,10 @@ export class InvitesService {
 
     const existingInvite = await this.inviteModel.findOne(query);
     if (existingInvite) {
-      const clientUrl = this.configService.get<string>('CLIENT_URL');
       return {
         alreadyExists: true,
         message: 'Invite already sent',
-        link: `${clientUrl}/invite/${existingInvite.token}`,
+        link: createInviteLink(this.configService.get<string>('CLIENT_URL'), existingInvite.token),
       };
     }
 
@@ -72,9 +71,7 @@ export class InvitesService {
       role: role || 'viewer',
     });
 
-    const clientUrl = (this.configService.get<string>('CLIENT_URL') || '').split(',')[0].trim();
-    const resolvedOrigin = origin || clientUrl;
-    const link = `${resolvedOrigin}/main/invite/${token}`;
+    const link = createInviteLink(this.configService.get<string>('CLIENT_URL'), token);
 
     try {
       await sendEmail({

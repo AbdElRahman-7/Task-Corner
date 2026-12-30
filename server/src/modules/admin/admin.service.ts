@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import * as crypto from 'crypto';
 import { Model, Types } from 'mongoose';
@@ -9,10 +10,12 @@ import { Task, TaskDocument } from '../boards/schemas/task.schema';
 import { User, UserDocument } from '../users/schemas/user.schema';
 
 import sendEmail from '../../common/utils/email.util';
+import { createInviteLink } from '../../common/utils/invite-link.util';
 
 @Injectable()
 export class AdminService {
   constructor(
+    private readonly configService: ConfigService,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Board.name) private readonly boardModel: Model<BoardDocument>,
     @InjectModel(List.name) private readonly listModel: Model<ListDocument>,
@@ -111,7 +114,7 @@ export class AdminService {
     };
   }
 
-  async sendInvite(email: string, origin?: string) {
+  async sendInvite(email: string) {
     if (!email) {
       throw new BadRequestException('Email is required');
     }
@@ -123,11 +126,10 @@ export class AdminService {
 
     const existingInvite = await this.inviteModel.findOne({ email, status: 'pending' }).exec();
     if (existingInvite) {
-      const clientUrl = process.env.CLIENT_URL || '';
       return {
         alreadyExists: true,
         success: true,
-        link: `${clientUrl}/invite/${existingInvite.token}`,
+        link: createInviteLink(this.configService.get<string>('CLIENT_URL'), existingInvite.token),
         message: 'Invite already sent',
       };
     }
@@ -135,9 +137,7 @@ export class AdminService {
     const token = crypto.randomBytes(32).toString('hex');
     await this.inviteModel.create({ email, token });
 
-    const resolvedOrigin =
-      origin || (process.env.CLIENT_URL || '').split(',')[0].trim();
-    const link = `${resolvedOrigin}/main/invite/${token}`;
+    const link = createInviteLink(this.configService.get<string>('CLIENT_URL'), token);
 
     try {
       await sendEmail({

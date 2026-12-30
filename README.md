@@ -4,6 +4,8 @@
 
 TaskCorner is a full-stack Kanban workspace for organizing boards, lists, and tasks. It includes a Next.js and TypeScript client, a NestJS API, and MongoDB.
 
+**Live demo:** [task-corner-next.vercel.app](https://task-corner-next.vercel.app)
+
 ## Features
 
 - Account registration and sign-in

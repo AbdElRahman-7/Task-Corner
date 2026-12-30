@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Res, UseGuards } from '@nestjs/common';
 import { type Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AdminGuard } from '../../common/guards/admin.guard';
@@ -27,9 +27,8 @@ export class AdminController {
   }
 
   @Post('invite')
-  async sendInvite(@Body() body: AdminSendInviteDto, @Req() req: any, @Res() res: Response) {
-    const origin = req.get('origin');
-    const result = await this.adminService.sendInvite(body.email, origin);
+  async sendInvite(@Body() body: AdminSendInviteDto, @Res() res: Response) {
+    const result = await this.adminService.sendInvite(body.email);
     // Existing invitations return 200; newly created invitations return 201.
     const status = result.alreadyExists ? 200 : 201;
     return res.status(status).json(result);
