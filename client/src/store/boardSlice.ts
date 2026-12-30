@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { BoardsState, Task, Board as BoardType, TaskAssignment } from "@appTypes/index";
 import { apiFetch } from "@lib/api";
+import { logout } from "@store/authSlice";
 import type { RootState } from "@store/index";
 
 type ApiBoard = { _id: string; title: string; user?: string; members?: any[] };
@@ -18,7 +19,9 @@ type ApiTask = {
   progress?: number;
   status?: string;
   autoDone?: boolean;
-  listId: string;
+  /** Loading a board returns the list object. Other responses return only its id. */
+  listId: string | { _id: string };
+  order?: number;
   createdAt?: number;
 };
 
@@ -30,6 +33,9 @@ type LoadBoardDataResponse = {
 };
 type AddBoardResponse = { board: ApiBoard; lists: ApiList[] };
 type DeleteTaskResponse = { taskId: string };
+
+const getTaskListId = (task: ApiTask) =>
+  typeof task.listId === "string" ? task.listId : task.listId._id;
 
 const normalizeApiTask = (task: ApiTask): Task => ({
   id: task._id,
@@ -44,7 +50,7 @@ const normalizeApiTask = (task: ApiTask): Task => ({
   progress: task.progress ?? 0,
   status: task.status ?? "todo",
   autoDone: task.autoDone ?? false,
-  listId: task.listId,
+  listId: getTaskListId(task),
   createdAt: task.createdAt ?? Date.now(),
 });
 
@@ -461,13 +467,17 @@ const boardSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(logout, () => initialState)
       .addCase(fetchBoards.fulfilled, (state, action) => {
         const boards = action.payload as ApiBoard[];
+        const previousBoards = state.boards;
+        // Start from the response, so boards that were removed or belong to another account disappear.
+        state.boards = {};
         boards.forEach((board) => {
           state.boards[board._id] = {
             id: board._id,
             title: board.title,
-            listIds: [],
+            listIds: previousBoards[board._id]?.listIds ?? [],
             members: (board as any).members || [],
             owner: board.user,
             isArchived: (board as any).isArchived || false,
@@ -491,24 +501,13 @@ const boardSlice = createSlice({
             title: list.title,
             boardId: board._id,
             taskIds: tasks
-              .filter((t) => t.listId === list._id)
+              .filter((t) => getTaskListId(t) === list._id)
+              .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
               .map((t) => t._id),
           };
         });
         tasks.forEach((task) => {
-          state.tasks[task._id] = {
-            ...task,
-            id: task._id,
-            priority: task.priority ?? "medium",
-            labels: task.labels ?? [],
-            checklist: task.checklist ?? [],
-            progress: task.progress ?? 0,
-            status: task.status ?? "todo",
-            autoDone: task.autoDone ?? false,
-            description: task.description ?? "",
-            createdAt: task.createdAt ?? Date.now(),
-            assignments: (task as any).assignments ?? [],
-          };
+          state.tasks[task._id] = normalizeApiTask(task);
         });
         if (!state.invites) state.invites = {};
         state.invites[board._id] = invites || [];
@@ -536,8 +535,9 @@ const boardSlice = createSlice({
       .addCase(addTaskDB.fulfilled, (state, action) => {
         const task = action.payload as ApiTask;
         state.tasks[task._id] = normalizeApiTask(task);
-        if (state.lists[task.listId]) {
-          state.lists[task.listId].taskIds.push(task._id);
+        const listId = getTaskListId(task);
+        if (state.lists[listId]) {
+          state.lists[listId].taskIds.push(task._id);
         }
       })
       .addCase(addListDB.fulfilled, (state, action) => {

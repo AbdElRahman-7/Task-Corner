@@ -9,6 +9,7 @@
     "start:dev": "nest start --watch",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest",
+    "test:api": "nest build && node --test test/api.test.cjs",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage"
   },

@@ -5,6 +5,7 @@ import * as crypto from 'crypto';
 import { Model, Types } from 'mongoose';
 import { Board, BoardDocument } from '../boards/schemas/board.schema';
 import { Invite, InviteDocument } from '../boards/schemas/invite.schema';
+import { List, ListDocument } from '../boards/schemas/list.schema';
 import { Task, TaskDocument } from '../boards/schemas/task.schema';
 import { Workspace, WorkspaceDocument } from './schemas/workspace.schema';
 
@@ -16,12 +17,14 @@ export class InvitesService {
   constructor(
     @InjectModel(Board.name) private readonly boardModel: Model<BoardDocument>,
     @InjectModel(Invite.name) private readonly inviteModel: Model<InviteDocument>,
+    @InjectModel(List.name) private readonly listModel: Model<ListDocument>,
     @InjectModel(Task.name) private readonly taskModel: Model<TaskDocument>,
     @InjectModel(Workspace.name) private readonly workspaceModel: Model<WorkspaceDocument>,
     private readonly configService: ConfigService,
   ) {}
 
   async createInvite(
+    inviterId: Types.ObjectId,
     email: string,
     boardId: string | undefined,
     workspaceId: string | undefined,
@@ -45,6 +48,8 @@ export class InvitesService {
     if (tId && !Types.ObjectId.isValid(tId)) {
       throw new BadRequestException('Invalid Task ID');
     }
+
+    await this.assertCanInvite(inviterId, bId, wId, tId);
 
     const query: any = { email, status: 'pending' };
     if (bId) query.boardId = new Types.ObjectId(bId);
@@ -98,6 +103,39 @@ export class InvitesService {
       message: 'Invitation created successfully',
       link,
     };
+  }
+
+  /** Only board owners and editors, or workspace owners, can invite people. */
+  private async assertCanInvite(
+    userId: Types.ObjectId,
+    boardId: string | null,
+    workspaceId: string | null,
+    taskId: string | null,
+  ) {
+    if (boardId) {
+      const board = await this.boardModel.exists({
+        _id: boardId,
+        $or: [{ user: userId }, { members: { $elemMatch: { user: userId, role: 'editor' } } }],
+      });
+      if (!board) {
+        throw new ForbiddenException('You cannot invite people to this board');
+      }
+    }
+
+    if (workspaceId) {
+      const workspace = await this.workspaceModel.exists({ _id: workspaceId, user: userId });
+      if (!workspace) {
+        throw new ForbiddenException('You cannot invite people to this workspace');
+      }
+    }
+
+    if (taskId) {
+      const task = await this.taskModel.findById(taskId).select('listId').lean();
+      const list = task && boardId ? await this.listModel.exists({ _id: task.listId, boardId }) : null;
+      if (!list) {
+        throw new BadRequestException('The task does not belong to this board');
+      }
+    }
   }
 
   async getInviteByToken(token: string) {

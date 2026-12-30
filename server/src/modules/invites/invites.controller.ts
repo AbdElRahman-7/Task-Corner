@@ -22,10 +22,12 @@ export class InvitesController {
   @Post()
   @UseGuards(JwtAuthGuard)
   async createInvite(
+    @Req() req: any,
     @Res({ passthrough: true }) res: Response,
     @Body() body: CreateInviteDto,
   ) {
     const result = await this.invitesService.createInvite(
+      req.user._id,
       body.email,
       body.boardId,
       body.workspaceId,
