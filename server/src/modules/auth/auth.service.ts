@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -52,6 +52,9 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    if (user.status === 'disabled') {
+      throw new ForbiddenException('This account is disabled');
+    }
 
     // Add the user to boards where they have a pending invitation.
     const userId = new Types.ObjectId(user._id);
@@ -77,7 +80,7 @@ export class AuthService {
         if (board) {
           if (!Array.isArray(board.members)) board.members = [] as any;
           if (!board.members.some((m: any) => m.user?.toString() === userId.toString())) {
-            (board as any).members.push({ user: userId, role: 'viewer' });
+            (board as any).members.push({ user: userId, role: invite.role || 'viewer' });
             await board.save();
           }
         }

@@ -20,8 +20,8 @@ export class JwtAuthGuard implements CanActivate {
     try {
       const payload = await this.jwtService.verifyAsync(token);
       const user = await this.usersService.findById(payload.id || payload.sub);
-      if (!user) {
-        throw new UnauthorizedException('User not found');
+      if (!user || user.status === 'disabled') {
+        throw new UnauthorizedException('User not found or disabled');
       }
 
       request.user = user;
