@@ -63,6 +63,13 @@ Requirements: Node.js 20 or newer, npm, and MongoDB. Use two terminals from the 
 
 The client defaults to `http://localhost:5000/api`. To use a different API address, set `NEXT_PUBLIC_API_URL` in `client/.env.local` and restart or rebuild the client.
 
+## Verify the local setup
+
+- Open [http://localhost:5000](http://localhost:5000). The API should respond with `API is running...`.
+- If the client cannot reach the API, confirm that the server is running and that `NEXT_PUBLIC_API_URL` in `client/.env.local` points to the API base URL, including `/api` (for example, `http://localhost:5000/api`). Restart the client after changing this value.
+- If browser requests are blocked by CORS, set `CLIENT_URL` in `server/.env` to the exact client origin, such as `http://localhost:3000`. Separate multiple origins with commas.
+- If the API exits during startup, check that MongoDB is reachable at the `MONGO_URI` configured in `server/.env`.
+
 ## Environment variables
 
 | Variable | Used by | Purpose |
