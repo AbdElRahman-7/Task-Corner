@@ -36,7 +36,7 @@ export class AuthService {
     const userId = new Types.ObjectId((user as any)._id);
     await this.processPendingInvites(email.toLowerCase(), userId);
 
-    const payload = { sub: userId, id: userId, email };
+    const payload = { sub: userId, id: userId, email, tokenVersion: user.tokenVersion ?? 0 };
     const token = this.jwtService.sign(payload);
 
     return {
@@ -60,7 +60,7 @@ export class AuthService {
     const userId = new Types.ObjectId(user._id);
     await this.processPendingInvites(user.email, userId);
 
-    const payload = { sub: user._id, id: user._id, email: user.email };
+    const payload = { sub: user._id, id: user._id, email: user.email, tokenVersion: user.tokenVersion ?? 0 };
     const token = this.jwtService.sign(payload);
 
     return {
