@@ -26,6 +26,10 @@ export class EnvironmentVariables {
 
   @IsOptional()
   @IsString()
+  declare AUTH_CLIENT_URL?: string;
+
+  @IsOptional()
+  @IsString()
   declare EMAIL_HOST?: string;
 
   @Type()
@@ -61,6 +65,21 @@ export function validateEnv(config: Record<string, unknown>): EnvironmentVariabl
       .map((err) => Object.values(err.constraints ?? {}).join(', '))
       .join('; ');
     throw new Error(`Invalid environment configuration: ${details}`);
+  }
+
+  if (validated.NODE_ENV === 'production') {
+    if (!validated.AUTH_CLIENT_URL) {
+      throw new Error('Invalid environment configuration: AUTH_CLIENT_URL is required in production');
+    }
+    let authClientUrl: URL;
+    try {
+      authClientUrl = new URL(validated.AUTH_CLIENT_URL);
+    } catch {
+      throw new Error('Invalid environment configuration: AUTH_CLIENT_URL must be an absolute HTTPS URL');
+    }
+    if (authClientUrl.protocol !== 'https:' || authClientUrl.username || authClientUrl.password || authClientUrl.pathname !== '/' || authClientUrl.search || authClientUrl.hash) {
+      throw new Error('Invalid environment configuration: AUTH_CLIENT_URL must be an HTTPS origin without credentials, path, query, or fragment');
+    }
   }
 
   return validated;

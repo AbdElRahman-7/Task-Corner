@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter, useSearchParams } from "next/navigation";
-import { loginStart, loginSuccess, loginFailure } from "@store/authSlice";
+import { loginStart, loginFailure } from "@store/authSlice";
 import { RootState } from "@store/index";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
@@ -18,8 +18,6 @@ function SignupForm() {
   const [email, setEmail] = useState(searchParams.get("email") || "");
   const [password, setPassword] = useState("");
   const { loading } = useSelector((state: RootState) => state.auth);
-  const redirect = searchParams.get("redirect") || "/";
-
   const handleSignup = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     dispatch(loginStart());
@@ -33,12 +31,9 @@ function SignupForm() {
           password,
         }),
       });
-      if (!data?.token) throw new Error("Signup succeeded but no token returned.");
-
-      const { token, ...userData } = data;
-      dispatch(loginSuccess({ user: userData, token }));
-      toast.success("Account created successfully!");
-      router.push(redirect);
+      dispatch(loginFailure(""));
+      toast.success(data?.message || "Check your email for a verification link.");
+      router.push(`/main/auth/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Signup failed";
       dispatch(loginFailure(message));
@@ -101,6 +96,7 @@ function SignupForm() {
                 id="password"
                 type="password"
                 placeholder="••••••••"
+                minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

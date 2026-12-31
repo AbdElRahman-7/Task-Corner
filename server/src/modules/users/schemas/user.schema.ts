@@ -26,6 +26,21 @@ export class User extends Document {
   @Prop({ default: 0, min: 0 })
   tokenVersion: number;
 
+  @Prop({ default: false })
+  emailVerified: boolean;
+
+  @Prop({ select: false })
+  emailVerificationTokenHash?: string;
+
+  @Prop()
+  emailVerificationExpires?: Date;
+
+  @Prop({ select: false })
+  passwordResetTokenHash?: string;
+
+  @Prop()
+  passwordResetExpires?: Date;
+
   createdAt: Date;
   updatedAt: Date;
 }

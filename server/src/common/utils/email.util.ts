@@ -22,6 +22,10 @@ const sendEmail = async (options: SendEmailOptions): Promise<void> => {
       },
     });
   } else {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('SMTP credentials must be configured for production email delivery');
+    }
+
     // Use an Ethereal test account when SMTP credentials are not configured.
     const testAccount = await nodemailer.createTestAccount();
     transporter = nodemailer.createTransport({
@@ -45,23 +49,18 @@ const sendEmail = async (options: SendEmailOptions): Promise<void> => {
   };
 
   try {
-    const info = await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions);
     console.log('---------------------------------------------------------');
     console.log('Email sent successfully!');
-    console.log('Recipient:', options.email);
-
-    // If using Ethereal, provide a preview URL
-    if (!process.env.EMAIL_USER) {
-      console.log('Preview URL:', nodemailer.getTestMessageUrl(info));
-      console.log('Open the preview URL to review the delivered message.');
-    }
     console.log('---------------------------------------------------------');
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+  } catch {
     console.error('---------------------------------------------------------');
-    console.error('EMAIL ERROR:', message);
+    console.error('EMAIL ERROR: Delivery failed.');
     console.error('Make sure your SMTP settings in .env are correct.');
     console.error('---------------------------------------------------------');
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Email delivery failed');
+    }
   }
 };
 
