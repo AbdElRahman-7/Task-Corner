@@ -16,6 +16,7 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
   let baseUrl;
   let owner;
   let outsider;
+  let admin;
   let boardId;
 
   const request = async (method, path, body, token) => {
@@ -62,6 +63,8 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
 
     owner = await register('owner');
     outsider = await register('outsider');
+    admin = await register('admin');
+    await connection.collection('users').updateOne({ email: admin.email }, { $set: { role: 'admin' } });
     const created = await request('POST', '/boards', { title: 'Roadmap' }, owner.token);
     boardId = created.body.board._id;
   });
@@ -80,6 +83,26 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
   it('keeps boards private', async () => {
     assert.equal((await request('GET', `/boards/${boardId}`)).status, 401);
     assert.equal((await request('GET', `/boards/${boardId}`, undefined, outsider.token)).status, 404);
+  });
+
+  it('restricts user management endpoints to admins', async () => {
+    const target = await register('manage-target');
+
+    assert.equal((await request('GET', '/users')).status, 401);
+    assert.equal((await request('GET', '/users', undefined, outsider.token)).status, 403);
+    assert.equal((await request('GET', '/users', undefined, admin.token)).status, 200);
+    assert.equal((await request('GET', `/users/${target._id}`, undefined, admin.token)).status, 200);
+
+    assert.equal(
+      (await request('PUT', `/users/${target._id}`, { username: 'changed-by-outsider' }, outsider.token)).status,
+      403,
+    );
+    assert.equal((await request('DELETE', `/users/${target._id}`, undefined, outsider.token)).status, 403);
+
+    const update = await request('PUT', `/users/${target._id}`, { username: 'managed-by-admin' }, admin.token);
+    assert.equal(update.status, 200);
+    assert.equal(update.body.username, 'managed-by-admin');
+    assert.equal((await request('DELETE', `/users/${target._id}`, undefined, admin.token)).status, 200);
   });
 
   it('creates and moves a task', async () => {
