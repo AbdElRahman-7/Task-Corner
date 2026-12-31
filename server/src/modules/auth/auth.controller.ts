@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { EmailRequestDto, EmailTokenDto, LoginAuthDto, PasswordResetDto, RegisterAuthDto } from './dto/auth.dto';
 
@@ -15,6 +15,7 @@ export class AuthController {
 
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async verifyEmail(@Body() body: EmailTokenDto) {
     return this.authService.verifyEmail(body.token);
   }
