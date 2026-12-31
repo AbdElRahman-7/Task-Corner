@@ -23,6 +23,9 @@ export class User extends Document {
   @Prop({ enum: ['active', 'disabled'], default: 'active' })
   status: 'active' | 'disabled';
 
+  @Prop({ default: 0, min: 0 })
+  tokenVersion: number;
+
   createdAt: Date;
   updatedAt: Date;
 }

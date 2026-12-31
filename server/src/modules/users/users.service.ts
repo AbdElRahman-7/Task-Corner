@@ -34,8 +34,14 @@ export class UsersService {
   }
 
   async update(id: string, updateData: Partial<UserDocument>) {
+    const update = { ...updateData };
+    delete update.tokenVersion;
+    const updateOperation = {
+      $set: update,
+      ...(update.status === 'disabled' ? { $inc: { tokenVersion: 1 } } : {}),
+    };
     const updatedUser = await this.userModel
-      .findByIdAndUpdate(id, updateData, { new: true })
+      .findByIdAndUpdate(id, updateOperation, { new: true, runValidators: true })
       .select('-password')
       .exec();
     if (!updatedUser) {

@@ -147,10 +147,17 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
   });
 
   it('blocks disabled accounts', async () => {
-    await connection.collection('users').updateOne({ email: outsider.email }, { $set: { status: 'disabled' } });
+    const disabled = await request('PUT', `/users/${outsider._id}`, { status: 'disabled' }, admin.token);
+    assert.equal(disabled.status, 200);
     assert.equal((await request('GET', '/boards', undefined, outsider.token)).status, 401);
+
+    const reenabled = await request('PUT', `/users/${outsider._id}`, { status: 'active' }, admin.token);
+    assert.equal(reenabled.status, 200);
+    assert.equal((await request('GET', '/boards', undefined, outsider.token)).status, 401);
+
     const login = await request('POST', '/auth/login', { email: outsider.email, password: 'test-password' });
-    assert.equal(login.status, 403);
+    assert.equal(login.status, 200);
+    assert.equal((await request('GET', '/boards', undefined, login.body.token)).status, 200);
   });
 
   it('limits repeated authentication requests', async () => {
