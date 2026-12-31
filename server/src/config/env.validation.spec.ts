@@ -29,4 +29,14 @@ describe('validateEnv', () => {
       /Invalid environment configuration/,
     );
   });
+
+  it('requires a public HTTPS client origin in production', () => {
+    expect(() => validateEnv({ ...validBase, NODE_ENV: 'production' })).toThrow(/AUTH_CLIENT_URL is required/);
+    expect(() =>
+      validateEnv({ ...validBase, NODE_ENV: 'production', AUTH_CLIENT_URL: 'http://task-corner.example' }),
+    ).toThrow(/AUTH_CLIENT_URL must be an HTTPS origin/);
+    expect(() =>
+      validateEnv({ ...validBase, NODE_ENV: 'production', AUTH_CLIENT_URL: 'https://task-corner.example' }),
+    ).not.toThrow();
+  });
 });

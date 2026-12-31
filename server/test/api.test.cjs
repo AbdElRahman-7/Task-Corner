@@ -38,10 +38,13 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
       password: 'test-password',
     });
     assert.equal(status, 201);
-    return body;
+    const verified = await request('POST', '/auth/verify-email', { token: body.verificationToken });
+    assert.equal(verified.status, 200);
+    return verified.body;
   };
 
   before(async () => {
+    process.env.NODE_ENV = 'test';
     process.env.MONGO_URI = uri;
     process.env.JWT_SECRET = 'integration-test-secret';
     // An unreachable SMTP server keeps invitation emails from leaving the test.
@@ -105,6 +108,23 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
     assert.equal((await request('DELETE', `/users/${target._id}`, undefined, admin.token)).status, 200);
   });
 
+  it('verifies new accounts with a one-time token', async () => {
+    const { status, body } = await request('POST', '/auth/register', {
+      username: 'pending-user',
+      email: 'pending-user@example.com',
+      password: 'test-password',
+    });
+    assert.equal(status, 201);
+    const resent = await request('POST', '/auth/resend-verification', { email: 'pending-user@example.com' });
+    assert.equal(resent.status, 200);
+    assert.equal((await request('POST', '/auth/verify-email', { token: body.verificationToken })).status, 400);
+
+    const verified = await request('POST', '/auth/verify-email', { token: resent.body.verificationToken });
+    assert.equal(verified.status, 200);
+    assert.ok(verified.body.token);
+    assert.equal((await request('POST', '/auth/verify-email', { token: resent.body.verificationToken })).status, 400);
+  });
+
   it('creates and moves a task', async () => {
     const { body } = await request('GET', `/boards/${boardId}`, undefined, owner.token);
     const [todo, inProgress] = body.lists;
@@ -158,6 +178,31 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
     const login = await request('POST', '/auth/login', { email: outsider.email, password: 'test-password' });
     assert.equal(login.status, 200);
     assert.equal((await request('GET', '/boards', undefined, login.body.token)).status, 200);
+  });
+
+  it('resets passwords once and invalidates previous sessions', async () => {
+    const unknownRequest = await request('POST', '/auth/forgot-password', { email: 'unknown@example.com' });
+    assert.equal(unknownRequest.status, 200);
+    assert.equal(unknownRequest.body.message, 'If the account exists, a reset link was sent.');
+    assert.equal(unknownRequest.body.resetToken, undefined);
+
+    const requestReset = await request('POST', '/auth/forgot-password', { email: owner.email });
+    assert.equal(requestReset.status, 200);
+    assert.ok(requestReset.body.resetToken);
+    assert.equal((await request('POST', '/auth/reset-password', { token: 'invalid-token', password: 'new-password' })).status, 400);
+
+    const reset = await request('POST', '/auth/reset-password', {
+      token: requestReset.body.resetToken,
+      password: 'new-test-password',
+    });
+    assert.equal(reset.status, 200);
+    assert.equal((await request('GET', '/boards', undefined, owner.token)).status, 401);
+    assert.equal((await request('POST', '/auth/login', { email: owner.email, password: 'test-password' })).status, 401);
+
+    const login = await request('POST', '/auth/login', { email: owner.email, password: 'new-test-password' });
+    assert.equal(login.status, 200);
+    assert.equal((await request('GET', '/boards', undefined, login.body.token)).status, 200);
+    assert.equal((await request('POST', '/auth/reset-password', { token: requestReset.body.resetToken, password: 'another-password' })).status, 400);
   });
 
   it('limits repeated authentication requests', async () => {

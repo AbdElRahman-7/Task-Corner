@@ -18,6 +18,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const { loading } = useSelector((state: RootState) => state.auth);
   const redirect = searchParams.get("redirect") || "/";
+  const passwordWasReset = searchParams.get("reset") === "success";
 
   const handleLogin = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,6 +59,8 @@ function LoginForm() {
           <p>Login to manage your boards and tasks</p>
         </div>
 
+        {passwordWasReset && <p role="status">Password updated. Sign in with your new password.</p>}
+
         <form onSubmit={handleLogin} className="authForm">
           <div className="inputGroup">
             <label htmlFor="email">Email Address</label>
@@ -87,6 +90,11 @@ function LoginForm() {
               />
               <Lock className="inputWrapper__icon" size={18} />
             </div>
+          </div>
+
+          <div className="authFooter">
+            <Link href={`/main/auth/forgot-password?email=${encodeURIComponent(email)}`}>Forgot password?</Link>
+            <Link href={`/main/auth/verify-email?email=${encodeURIComponent(email)}`}>Resend verification email</Link>
           </div>
 
           <button type="submit" className="authSubmitBtn" disabled={loading}>

@@ -12,6 +12,7 @@ TaskCorner is a full-stack Kanban workspace. Teams organize work into boards, mo
 
 ## Features
 
+- Email-verified account registration and one-time password reset links
 - Create, archive, and delete boards
 - Drag tasks between lists, with changes saved to the API
 - Task priorities, labels, checklists, and assignments
@@ -86,7 +87,8 @@ The client defaults to `http://localhost:5000/api`. To use a different API addre
 | `MONGO_URI` | API | MongoDB connection string |
 | `JWT_SECRET` | API | Secret used to sign authentication tokens |
 | `CLIENT_URL` | API | Allowed client origin or comma-separated origins |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | API | Optional SMTP settings |
+| `AUTH_CLIENT_URL` | API | Single public client origin used for email links; required as an HTTPS origin in production |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | API | SMTP settings; configure them in production for verification and password reset emails |
 | `NEXT_PUBLIC_API_URL` | Client | API base URL, including `/api` |
 
 ## Useful commands
@@ -135,5 +137,6 @@ The client and the API are separate Vercel projects that use this repository.
 
 ## Known limitations
 
-- Login and registration are limited to five requests per minute per server process. A shared storage backend is needed for consistent limits across multiple server instances; email addresses are not verified yet.
+- Login and registration are limited to five requests per minute per server process. A shared storage backend is needed for consistent limits across multiple server instances.
+- New accounts must verify their email before signing in. Configure production SMTP settings or registration is unavailable.
 - Without SMTP settings, invitation emails go to a test inbox. Share the invitation link instead.

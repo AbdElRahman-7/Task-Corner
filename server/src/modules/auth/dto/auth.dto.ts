@@ -9,7 +9,7 @@ export class RegisterAuthDto {
   declare email: string;
 
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   declare password: string;
 }
 
@@ -19,5 +19,22 @@ export class LoginAuthDto {
 
   @IsString()
   @IsNotEmpty()
+  declare password: string;
+}
+
+export class EmailTokenDto {
+  @IsString()
+  @IsNotEmpty()
+  declare token: string;
+}
+
+export class EmailRequestDto {
+  @IsEmail()
+  declare email: string;
+}
+
+export class PasswordResetDto extends EmailTokenDto {
+  @IsString()
+  @MinLength(8)
   declare password: string;
 }

@@ -8,6 +8,7 @@ import { UsersModule } from '../users/users.module';
 import { Board, BoardSchema } from '../boards/schemas/board.schema';
 import { Invite, InviteSchema } from '../boards/schemas/invite.schema';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { User, UserSchema } from '../users/schemas/user.schema';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
     MongooseModule.forFeature([
       { name: Board.name, schema: BoardSchema },
       { name: Invite.name, schema: InviteSchema },
+      { name: User.name, schema: UserSchema },
     ]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
