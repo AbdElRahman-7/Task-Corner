@@ -64,7 +64,7 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
     owner = await register('owner');
     outsider = await register('outsider');
     admin = await register('admin');
-    await connection.collection('users').updateOne({ _id: admin._id }, { $set: { role: 'admin' } });
+    await connection.collection('users').updateOne({ email: admin.email }, { $set: { role: 'admin' } });
     const created = await request('POST', '/boards', { title: 'Roadmap' }, owner.token);
     boardId = created.body.board._id;
   });
