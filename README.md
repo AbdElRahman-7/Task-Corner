@@ -135,5 +135,5 @@ The client and the API are separate Vercel projects that use this repository.
 
 ## Known limitations
 
-- Login attempts are not rate limited, and email addresses are not verified.
+- Login and registration are limited to five requests per minute per server process. A shared storage backend is needed for consistent limits across multiple server instances; email addresses are not verified yet.
 - Without SMTP settings, invitation emails go to a test inbox. Share the invitation link instead.

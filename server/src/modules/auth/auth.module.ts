@@ -7,10 +7,14 @@ import { AuthService } from './auth.service';
 import { UsersModule } from '../users/users.module';
 import { Board, BoardSchema } from '../boards/schemas/board.schema';
 import { Invite, InviteSchema } from '../boards/schemas/invite.schema';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
     UsersModule,
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 5 }],
+    }),
     MongooseModule.forFeature([
       { name: Board.name, schema: BoardSchema },
       { name: Invite.name, schema: InviteSchema },
