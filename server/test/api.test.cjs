@@ -152,4 +152,14 @@ describe('API with MongoDB', { skip: uri ? false : 'TEST_MONGO_URI is not set', 
     const login = await request('POST', '/auth/login', { email: outsider.email, password: 'test-password' });
     assert.equal(login.status, 403);
   });
+
+  it('limits repeated authentication requests', async () => {
+    const responses = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        request('POST', '/auth/login', { email: 'unknown@example.com', password: 'wrong-password' }),
+      ),
+    );
+
+    assert.ok(responses.some((response) => response.status === 429));
+  });
 });
